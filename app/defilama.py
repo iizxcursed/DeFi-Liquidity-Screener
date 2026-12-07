@@ -1,8 +1,7 @@
 import asyncio
-import pandas
 import httpx
-from schemas import crypto_coin
-from database import create_db
+from app.schemas import crypto_coin
+from app.database import create_db
 
 async def get_data(cl) -> list[dict]:
     url = 'https://api.llama.fi/protocols'
@@ -29,7 +28,7 @@ def clean_data(data) -> list[crypto_coin]:
     return result
 
 async def main():
-    async with httpx.AsyncClient(timeout= 10) as cl:
+    async with httpx.AsyncClient(timeout= 2) as cl:
         raw_data = await get_data(cl)
         if raw_data:
             cleaned_data = clean_data(raw_data)

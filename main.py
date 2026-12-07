@@ -1,6 +1,7 @@
 from fastapi import FastAPI, APIRouter
-from database import create_db, sort_tranding_coins
-from defilama import main
+from app.database import create_db, sort_tranding_coins
+from app.defilama import main
+
 app = FastAPI(title="DeFi Liquidity Screener")
 
 collect_router = APIRouter(prefix="/collect", tags=["Get data (Collector)"])
