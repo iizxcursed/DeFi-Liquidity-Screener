@@ -4,10 +4,14 @@ import asyncio
 import time
 import os
 from dotenv import load_dotenv
+
+
+load_dotenv()
+db = os.getenv('databasee')
+    
+    
 async def create_db(coins: list[crypto_coin]):
     start = time.perf_counter()
-    load_dotenv()
-    db = os.getenv('databasee')
     conn = await asyncpg.connect(db)
     try:
         await conn.execute("""
@@ -16,8 +20,8 @@ async def create_db(coins: list[crypto_coin]):
                 slug TEXT,
                 category TEXT,
                 tvl NUMERIC(20, 2),
-                change_1d NUMERIC(10, 2),
-                change_7d NUMERIC(10, 2),
+                change_1d NUMERIC(20, 2),
+                change_7d NUMERIC(20, 2),
                 collected_at TIMESTAMP DEFAULT NOW()
             )              """)
         
@@ -33,13 +37,16 @@ async def create_db(coins: list[crypto_coin]):
             coin.tvl,
             coin.change_1d,
             coin.change_7d,) 
-            for coin in coins], ) 
+            for coin in coins], )
+        await conn.execute("""
+            DELETE FROM defi_protocols WHERE collected_at < NOW() - INTERVAL '1 day'
+        """)
         print(f"Время записи: {time.perf_counter() - start:.4f} сек")
     finally:
         await conn.close()
+
 async def sort_tranding_coins():
-    load_dotenv()
-    db = os.getenv('databasee')
+
     conn = await asyncpg.connect(db)
     rows = await conn.fetch(
         """
